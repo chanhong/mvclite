@@ -1756,5 +1756,9 @@ if ($namesArray === null) {
         CMailfile::SmtpClient($frm, $upload);
     }
 
+public static function List2json(array $rows): string {
+    return json_encode($rows);
+}
+
 
 }

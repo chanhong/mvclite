@@ -13,17 +13,37 @@
  */
 namespace MvcLite;
 
-class CLdap {
+class CLdap
+{
 
     var $server;
     var $searchStr;
 
-    function Ldap($server = "directory.washington.edu", $searchStr = "o=University of Washington, c=US") {
+
+    //    function Ldap($server = "directory.washington.edu", $searchStr = "o=University of Washington, c=US")
+    /**
+     * Constructor - initialize LDAP server and search string
+     */
+    public function __construct(string $server = "directory.washington.edu", string $searchStr = "o=University of Washington, c=US")
+    {
         $this->server = $server;
         $this->searchStr = $searchStr;
     }
 
-    function info($searchType = "(|(sn=ong*)(givenname=ong*))") {
+
+    public static function LdapListByName(string $server, string $searchStr, string $name): array
+    {
+        $ldap = new self($server, $searchStr);
+        return $ldap->info("(|(sn=" . $name . "*)(givenname=" . $name . "*))");
+    }
+
+    public static function LdapListByEmail(string $server, string $searchStr, string $iEmail): array
+    {
+        $ldap = new self($server, $searchStr);
+        return $ldap->info("mail=" . $iEmail . "*");
+    }
+    function info($searchType = "(|(sn=ong*)(givenname=ong*))")
+    {
         $server = $this->server;
         $searchStr = $this->searchStr;
         $rets = array();
@@ -53,8 +73,9 @@ class CLdap {
         return $rets;
     }
 
-    function email($iEmail) {
-        $ret = Array();
+    function email($iEmail)
+    {
+        $ret = array();
         $emailArray = explode("@", $iEmail);
         if (count($emailArray) > 1 and !empty($emailArray[1]) and (substr($emailArray[1], 0, 1) == "u" or substr($emailArray[1], 0, 2) == "uw")) {
             $email = $emailArray[0] . "@" . substr($emailArray[1], 0, 1);
@@ -65,10 +86,14 @@ class CLdap {
         return $ret;
     }
 
-    function name($name) {
+    function name($name)
+    {
         return $this->info("(|(sn=$name*)(givenname=$name*))");
     }
 
+
+
+
 }
 
-?> 
+?>
