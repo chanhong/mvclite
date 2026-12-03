@@ -93,7 +93,7 @@ class CUtil
         return CDebug::_debug($iVar, $iStr, $iFormat); // show if _MVCDebug == true
     }
 
-    public static function delete_cutil_debug($iVar, $iStr = "", $iFormat = "") // move to CDebug, not use, delete
+    public static function DUP_delete_cutil_debug($iVar, $iStr = "", $iFormat = "")
     {
         // Check if debug is enabled via _DEBUG_ENABLED flag
 
@@ -214,7 +214,7 @@ class CUtil
         return CUrl::selfURL();
     }
 
-    function array2Str($iArray)
+    function DUP_array2Str($iArray)
     {
 
         $str = "";
@@ -226,7 +226,7 @@ class CUtil
         return substr($str, 0, strlen($str) - 2); // take out comma and space
     }
 
-    function splitArray($jvArchiveDir, $type)
+    function DUP_splitArray($jvArchiveDir, $type)
     {
 
         $fileArray = $folderArray = array();
@@ -259,7 +259,7 @@ class CUtil
     }
 
 
-    function slug($z)
+    function DUP_slug($z)
     { // remove anything that not in the list
         $z = strtolower(trim($z));
         $z = preg_replace('/[^a-z0-9 \'-]+/', '', $z);
@@ -295,7 +295,7 @@ class CUtil
     }
 
 
-    function cleanArray($iVar)
+    function DUP_cleanArray($iVar)
     {
 
         foreach ($iVar as $k => $v) {
@@ -317,7 +317,7 @@ class CUtil
         return $nv;
     }
 
-    function cleanAmt($amt)
+    function DUP_cleanAmt($amt)
     {
 
         $ret = sprintf("%1.2f", self::clean($amt) / 100, "num");
@@ -326,7 +326,7 @@ class CUtil
         return $ret;
     }
 
-    function getParm($iVar)
+    function DUP_getParm($iVar)
     {
 
         return strtolower(self::getSafeVar($_GET, $iVar));
@@ -342,7 +342,7 @@ class CUtil
         return $retArray;
     }
 
-    public static function sendAttachment($subject, $sendto, $replyto, $message, $htmlfile)
+    public static function DUP_sendAttachment($subject, $sendto, $replyto, $message, $htmlfile)
     {
         $mimetype = "text/plain";
         $mailfile = new CMailfile($subject, $sendto, $replyto, $message, $htmlfile, $mimetype);
@@ -379,21 +379,17 @@ class CUtil
 
     function trimSpaces($str)
     {
-
-        while (sizeof($array = explode("  ", $str)) != 1) { // trim any where not just begin or ending
-            $str = implode(" ", $array);
-        }
-        return $str;
+        return CString::trimSpaces((string) $str);
     }
 
-    function expiredCookie()
+    function DUP_expiredCookie()
     {
 
         setcookie('id_hash', '', (time() - 3600), '/', '', 0); // 1 hr ago, expired cookie
         session_unset(); // move here from logout.php
     }
 
-    function user_getname()
+    function DUP_user_getname()
     {
 
         if (!empty(CCore::getSessionStore()->get('LOGGED_IN'))) {
@@ -404,7 +400,7 @@ class CUtil
         }
     }
 
-    function fwriteStream($fp, $string)
+    function DUP_fwriteStream($fp, $string)
     {
 
         for ($written = 0; $written < strlen($string); $written += $fwrite) {
@@ -418,41 +414,22 @@ class CUtil
 
     function YN($str)
     {
-
-        ($str == 'Y') ? $str = 'N' : $str = 'Y';
-        return $str;
+        return CString::YN((string) $str);
     }
 
     function properName($str)
     {
-
-        (!empty($str)) ? $ret = ucwords(trim(strtolower($str))) : $ret = "";
-        return $ret;
+        return CString::properName((string) $str);
     }
 
     function padHtml($strInput = "", $strLength = 0, $padStr = "&nbsp;", $padType = STR_PAD_RIGHT)
     {
-
-        $return = trim(strip_tags($strInput));
-        if (strlen($return) < intval($strLength)) {
-            switch ($padType) {
-                case 0: // LEFT
-                    $offsetLeft = intval($strLength - strlen($return));
-                    $offsetRight = 0;
-                    break;
-                case 2: // BOTH
-                    $offsetLeft = intval(($strLength - strlen($return)) / 2);
-                    $offsetRight = round(($strLength - strlen($return)) / 2, 0);
-                    break;
-                default:
-                case 1: // RIGHT
-                    $offsetLeft = 0;
-                    $offsetRight = intval($strLength - strlen($return));
-                    break;
-            }
-            $return = str_repeat($padStr, $offsetLeft) . $return . str_repeat($padStr, $offsetRight);
-        }
-        return $return;
+        return CString::padHtml(
+            (string) $strInput,
+            (int) $strLength,
+            (string) $padStr,
+            (int) $padType
+        );
     }
 
     public static function fDirName($fspec)
@@ -470,7 +447,7 @@ class CUtil
         return CFiles::fExt((string) $fspec);
     }
 
-    function virtualFolder2RealFolder($folderPath)
+    function DUP_virtualFolder2RealFolder($folderPath)
     {
 
         if (!empty($folderPath)) {
@@ -483,7 +460,7 @@ class CUtil
         return $folderPath;
     }
 
-    function realFolder2VirtualFolder($dirname, $realFolder2Hide)
+    function DUP_realFolder2VirtualFolder($dirname, $realFolder2Hide)
     {
 
         $fpath = strtolower($dirname);
@@ -506,7 +483,7 @@ class CUtil
         return $amcid; // get Windows User ID without domain name
     }
 
-    function uploadFiles($files, $targetFolder, $allowedExtensions)
+    function DUP_uploadFiles($files, $targetFolder, $allowedExtensions)
     {
 
         $msg = "";
@@ -522,7 +499,7 @@ class CUtil
         return $msg;
     }
 
-    function uploadFile($file, $targetFolder, $allowedExtensions)
+    function DUP_uploadFile($file, $targetFolder, $allowedExtensions)
     {
 
         list($fileName, $fileType, $fileTemp, $fileErr, $fileSize) = $file;
@@ -544,7 +521,7 @@ class CUtil
         return $ret;
     }
 
-    function isAllowedExtension($fileName, $allowedExtensions)
+    function DUP_isAllowedExtension($fileName, $allowedExtensions)
     {
 
         $fArray = explode(".", $fileName);
@@ -609,8 +586,7 @@ class CUtil
 
     function br2nl($string)
     {
-
-        return preg_replace('/\<br(\s*)?\/?\>/i', "\n", $string);
+        return CString::br2nl($string);
     }
 
     // must test this
@@ -621,7 +597,7 @@ class CUtil
     }
 
     // Fixes MAGIC_QUOTES
-    function fixSlashes($arr = '')
+    function DUP_fixSlashes($arr = '')
     {
 
         if (is_null($arr) || $arr == '')
@@ -638,10 +614,7 @@ class CUtil
 
     public static function dict2nv($dict)
     {
-        if (is_object($dict)) {
-            return (array) $dict;
-        }
-        return is_array($dict) ? $dict : [];
+        return CString::dict2nv($dict);
     }
 
 
@@ -878,17 +851,7 @@ class CUtil
 
     public static function s2nv(string $delimiter, string $txt)
     {
-        // Converts CSV lines to assoc array: ["key"=>"value1,value2,..."]
-        $lines = explode("\n", $txt);
-        $result = [];
-        foreach ($lines as $line) {
-            $parts = explode($delimiter, $line);
-            if (count($parts) > 1) {
-                $key = array_shift($parts);
-                $result[$key] = implode($delimiter, $parts);
-            }
-        }
-        return $result;
+        return CString::s2nv($delimiter, $txt);
     }
 
 
@@ -931,7 +894,7 @@ class CUtil
         return CUrl::Tap2Qs($iVar, $cmd);
     }
 
-    public static function setActiveCtrl_original($qsa = []) // work with users,books,authors, KEEP for reference
+    public static function DUP_setActiveCtrl_original($qsa = [])
     {
         $tsk = "";
         //        pln($qsa, "setActiveCtrl:qsa");
@@ -1066,7 +1029,7 @@ class CUtil
         $tg = CSetting::get('tg') ?? [];
         return $tg[strtolower($task)]['group'] ?? '';
     }
-    public static function TaskGroup_old(string $task = "_cfgtg"): string
+    public static function DUP_TaskGroup_old(string $task = "_cfgtg"): string
     {
         $group = "";
         $uInfoa = [];
@@ -1120,7 +1083,7 @@ pln( $uInfoa,'_cfgtg');
      */
     public static function str2a(string $delim, string $iStr): array
     {
-        return explode($delim, $iStr); // split into array
+        return CString::str2a($delim, $iStr);
     }
     public static function Cookies_Get(string $key = "")
     {
@@ -1210,7 +1173,7 @@ pln( $uInfoa,'_cfgtg');
         return '?';
     }
 
-    public static function k09092026_getReturnUrl()
+    public static function DUP_k09092026_getReturnUrl()
     {
         $returl = "?";
         /*
@@ -1317,10 +1280,10 @@ pln( $uInfoa,'_cfgtg');
      * Build submenu <li> HTML from a name=>title map.
      * Mirrors C#: CUtil::viewNameDir2Submnu()
      */
-    public static function ai_viewNameDir2Submnu(array $fa): string // not working
+    public static function DUP_ai_viewNameDir2Submnu(array $fa): string
     {
         $html = '';
-        $selctrl = self::ai_getSelectedViewSet();
+        $selctrl = self::DUP_ai_getSelectedViewSet();
         //        pln($selctrl, "selctrl");
 
         foreach ($fa as $name => $title) {
@@ -1340,7 +1303,7 @@ pln( $uInfoa,'_cfgtg');
      * Reads from CConfig 'info.selctl'.
      * Mirrors C#: CCore::getSelectedViewSet()
      */
-    public static function ai_getSelectedViewSet(): string
+    public static function DUP_ai_getSelectedViewSet(): string
     {
         return strtolower(CConfig::get('selctl')) ?? strtolower(CConfig::get('info.selctl')) ?? '';
     }
@@ -1452,7 +1415,7 @@ pln( $uInfoa,'_cfgtg');
      * @param string $excl The filename (without extension) to exclude. Defaults to "index".
      * @return array<string>|null An array of filenames (without extensions), or null if no files were found by getViewFilesExcl.
      */
-    public static function NO_Exclu_getViewNameArray(string $dPath = ".", string $excl = "index"): ?array
+    public static function DUP_NO_Exclu_getViewNameArray(string $dPath = ".", string $excl = "index"): ?array
     {
         // C# `FileInfo[] files = CFiles.getViewFilesExcl(dPath, excl);`
         // PHP equivalent: Call the static method. Result could be null or an array.
@@ -1545,22 +1508,12 @@ if ($namesArray === null) {
 
     public static function nestedLowercase($value)
     {
-        if (is_array($value)) {
-            $callable = self::nestedLowercase($value);
-            // Apply the function to each element recursively
-            return array_map($callable, $value);
-        }
-        // Only lowercase strings; leave other types unchanged
-        return is_string($value) ? strtolower($value) : $value;
+        return CString::nestedLowercase($value);
     }
 
     public static function rmArr1D($av, $toberm) // remove item from 1D array
     {
-        $ret = $av;
-        if ($ret <> null) {
-            unset($ret[array_search($toberm, $ret)]);      // search to remove array value    
-        }
-        return $ret;
+        return is_array($av) ? CString::rmArr1D($av, $toberm) : $av;
     }
 
     public static function isAllowGrp($tgroup = '')

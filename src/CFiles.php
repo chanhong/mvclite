@@ -1020,7 +1020,7 @@ class PdfGenerator {
      * Replace with your actual implementation.
      * Returns an array of FileInfo objects or null.
      */
-    public static function dummy_getViewFilesExcl(string $dPath = ".", string $excl = "index"): ?array
+    public static function DUP_dummy_getViewFilesExcl(string $dPath = ".", string $excl = "index"): ?array
     {
         // --- Placeholder Logic ---
         // In a real scenario, this would contain logic similar to our previous

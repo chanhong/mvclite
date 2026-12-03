@@ -351,4 +351,96 @@ class CString extends CCore
     {
         return preg_replace('/\<br(\s*)?\/?>/i', "\n", $string);
     }
+
+    public static function dict2nv($dict): array
+    {
+        if (is_object($dict)) {
+            return (array) $dict;
+        }
+        return is_array($dict) ? $dict : [];
+    }
+
+    public static function str2a(string $delimiter, string $text): array
+    {
+        return explode($delimiter, $text);
+    }
+
+    public static function s2nv(string $delimiter, string $text): array
+    {
+        $lines = explode("\n", $text);
+        $result = [];
+        foreach ($lines as $line) {
+            $parts = explode($delimiter, $line);
+            if (count($parts) > 1) {
+                $key = array_shift($parts);
+                $result[$key] = implode($delimiter, $parts);
+            }
+        }
+        return $result;
+    }
+
+    public static function nestedLowercase($value)
+    {
+        if (is_array($value)) {
+            return array_map([self::class, 'nestedLowercase'], $value);
+        }
+        return is_string($value) ? strtolower($value) : $value;
+    }
+
+    public static function rmArr1D(array $source, $remove): array
+    {
+        $position = array_search($remove, $source, true);
+        if ($position !== false) {
+            unset($source[$position]);
+        }
+        return $source;
+    }
+
+    public static function trimSpaces(string $string): string
+    {
+        while (sizeof($array = explode("  ", $string)) !== 1) {
+            $string = implode(" ", $array);
+        }
+        return $string;
+    }
+
+    public static function YN(string $string): string
+    {
+        return $string === 'Y' ? 'N' : 'Y';
+    }
+
+    public static function properName(string $string): string
+    {
+        return $string !== '' ? ucwords(trim(strtolower($string))) : '';
+    }
+
+    public static function padHtml(
+        string $input = "",
+        int $length = 0,
+        string $padString = "&nbsp;",
+        int $padType = STR_PAD_RIGHT
+    ): string {
+        $return = trim(strip_tags($input));
+        if (strlen($return) < $length) {
+            switch ($padType) {
+                case 0:
+                    $offsetLeft = $length - strlen($return);
+                    $offsetRight = 0;
+                    break;
+                case 2:
+                    $offsetLeft = intval(($length - strlen($return)) / 2);
+                    $offsetRight = round(($length - strlen($return)) / 2, 0);
+                    break;
+                default:
+                case 1:
+                    $offsetLeft = 0;
+                    $offsetRight = $length - strlen($return);
+                    break;
+            }
+            $return = str_repeat($padString, $offsetLeft)
+                . $return
+                . str_repeat($padString, $offsetRight);
+        }
+        return $return;
+    }
 }
