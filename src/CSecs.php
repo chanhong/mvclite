@@ -631,7 +631,7 @@ class CSecs extends CCore
      * @param string $usrname
      * @return bool
      */
-    public static function NOT_USE_IsApprover($usrname)
+    public static function DUP_NOT_USE_IsApprover($usrname)
     {
         $allowAccess = false;
 
