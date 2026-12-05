@@ -377,7 +377,7 @@ class CUtil
         }
     }
 
-    function trimSpaces($str)
+    public static function trimSpaces($str)
     {
         return CString::trimSpaces((string) $str);
     }
@@ -412,17 +412,17 @@ class CUtil
         return $written;
     }
 
-    function YN($str)
+    public static function YN($str)
     {
         return CString::YN((string) $str);
     }
 
-    function properName($str)
+    public static function properName($str)
     {
         return CString::properName((string) $str);
     }
 
-    function padHtml($strInput = "", $strLength = 0, $padStr = "&nbsp;", $padType = STR_PAD_RIGHT)
+    public static function padHtml($strInput = "", $strLength = 0, $padStr = "&nbsp;", $padType = STR_PAD_RIGHT)
     {
         return CString::padHtml(
             (string) $strInput,
@@ -584,7 +584,7 @@ class CUtil
         return $dt->modify("+$iDays days")->format($dateFormat);
     }
 
-    function br2nl($string)
+    public static function br2nl($string)
     {
         return CString::br2nl($string);
     }
