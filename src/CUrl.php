@@ -100,7 +100,7 @@ class CUrl
         $querystring = null;
         $iqs = strpos($currurl, "?");
 
-        if ($iqs > 0) {
+        if ($iqs !== false) {
             $querystring = ($iqs < strlen($currurl) - 1) ? substr($currurl, $iqs + 1) : "";
             parse_str($querystring, $qscoll);
         }

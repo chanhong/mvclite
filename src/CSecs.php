@@ -42,7 +42,6 @@ class CSecs extends CCore
         $ret = false;
         $usrname = self::winUser();
         $usrgrp = self::getUserGroup($usrname);
-        pln($usrname, "isIntrgUser-$usrgrp ");
 
         //        CMsg::_msg($usrname . "-" . $usrgrp, "isIntrgUser");
         // CMsg::_msg(static::$_usr, "_usr");
@@ -207,8 +206,6 @@ class CSecs extends CCore
      */
     public static function getUserGroup($usrname)
     {
-        pln($usrname, "getUserGroup");
-
         $grp = "";
         $infoa = [];
         if (static::$_cfg != null) {
@@ -233,7 +230,6 @@ class CSecs extends CCore
                 CMsg::_msg($s . ":" . $grp, "getUserGroup-u:g");
             }
         }
-        pln($usrname . ":" . $grp, "getUserGroup-u:g");
         return $grp;
     }
 

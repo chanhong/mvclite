@@ -366,10 +366,6 @@ class CFiles
      */
     public static function createPDF($targetFolder, $baseUrl)
     {
-        $htmlString = "";
-        $webPageWidth = 1024;
-        $webPageHeight = 0; // Typically means auto height
-
         // --- Input Handling and Validation ---
         // $_POST is the direct equivalent of HttpContext.Current.Request.Form for POST data.
         // For GET data, you would use $_GET.
@@ -379,15 +375,15 @@ class CFiles
         // Get and validate Page Size
         $pageSize = PdfPageSize::A4; // Default
         if (isset($frm["DdlPageSize"])) {
-            $requestedPageSize = filter_var($frm["DdlPageSize"], FILTER_SANITIZE_STRING);
+            $requestedPageSize = is_string($frm["DdlPageSize"]) ? trim($frm["DdlPageSize"]) : '';
             // Check if the requested size is one of the allowed enum values (or their string representations)
             // In PHP, you'd typically check against string constants or predefined array of allowed values.
             // Example: If PdfPageSize::A4 is the string 'A4', then check if $requestedPageSize === 'A4'
             // For this example, let's assume your string representations match the enum names, or you have a mapping.
             // A robust way is to have an array of allowed values.
-            $allowedPageSizes = ['A4', 'Letter', 'Legal']; // Example allowed values
+            $allowedPageSizes = PdfPageSize::getAllowedValues();
             if (in_array($requestedPageSize, $allowedPageSizes, true)) {
-                $pageSize = $requestedPageSize;
+                $pageSize = $requestedPageSize === 'HalfLetter' ? 'half-letter' : strtolower($requestedPageSize);
             } else {
                 // Log or handle invalid page size input
                 error_log("Invalid PdfPageSize provided: " . $requestedPageSize);
@@ -397,7 +393,7 @@ class CFiles
         // Get and validate Page Orientation
         $pdfOrientation = PdfPageOrientation::Portrait; // Default
         if (isset($frm["DdlPageOrientation"])) {
-            $requestedOrientation = filter_var($frm["DdlPageOrientation"], FILTER_SANITIZE_STRING);
+            $requestedOrientation = is_string($frm["DdlPageOrientation"]) ? trim($frm["DdlPageOrientation"]) : '';
             $allowedOrientations = ['portrait', 'landscape']; // Example allowed values
             if (in_array(strtolower($requestedOrientation), $allowedOrientations, true)) {
                 $pdfOrientation = strtolower($requestedOrientation); // Store in consistent case
@@ -407,90 +403,47 @@ class CFiles
             }
         }
 
-        // Get and validate Width
-        if (isset($frm["TxtWidth"])) {
-            // Use filter_input for better validation and sanitization
-            $widthInput = filter_input(INPUT_POST, "TxtWidth", FILTER_VALIDATE_INT);
-            if ($widthInput !== false && $widthInput > 0) { // Ensure it's a positive integer
-                $webPageWidth = $widthInput;
-            } else {
-                // Log or handle invalid width input
-                error_log("Invalid TxtWidth provided: " . (isset($frm["TxtWidth"]) ? $frm["TxtWidth"] : 'null'));
-            }
+        $htmlString = $frm['TxtHtmlCode'] ?? null;
+        if (!is_string($htmlString) || trim($htmlString) === '') {
+            error_log('TxtHtmlCode was not provided or was empty.');
+            return false;
         }
 
-        // Get and validate Height
-        if (isset($frm["TxtHeight"])) {
-            $heightInput = filter_input(INPUT_POST, "TxtHeight", FILTER_VALIDATE_INT);
-            // Height can be 0 (auto), so validate for non-negative integer
-            if ($heightInput !== false && $heightInput >= 0) {
-                $webPageHeight = $heightInput;
-            } else {
-                // Log or handle invalid height input
-                error_log("Invalid TxtHeight provided: " . (isset($frm["TxtHeight"]) ? $frm["TxtHeight"] : 'null'));
-            }
+        if (!class_exists(\Dompdf\Dompdf::class)) {
+            error_log('Dompdf is not available; unable to create PDF.');
+            return false;
         }
-
-        // Get HTML string
-        if (isset($frm["TxtHtmlCode"])) {
-            // Basic sanitization: remove potential script tags if not strictly necessary.
-            // For robust HTML sanitization, use a library like HTML Purifier.
-            $htmlString = $frm["TxtHtmlCode"];
-            // Example: Remove script tags (use carefully, might remove legitimate content)
-            // $htmlString = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $htmlString);
-        } else {
-            error_log("TxtHtmlCode not provided.");
-            return false; // No HTML to convert
-        }
-
-        // --- PDF Conversion Logic ---
-        // instantiate a html to pdf converter object
-        // *** IMPORTANT: Replace 'HtmlToPdf' with the actual class name from your chosen library ***
-        // And ensure the library is properly installed and included.
-        // Example: If using dompdf: $converter = new Dompdf();
-        $converter = new HtmlToPdf(); // Use your actual converter class
-
-        // set converter options
-        // Ensure these option names match your specific HTML-to-PDF library
-        $converter->Options->PdfPageSize = $pageSize;
-        $converter->Options->PdfPageOrientation = $pdfOrientation;
-        $converter->Options->WebPageWidth = $webPageWidth;
-        $converter->Options->WebPageHeight = $webPageHeight;
 
         // Ensure targetFolder is a valid, writable directory
-        if (!is_dir($targetFolder) || !is_writable($targetFolder)) {
-            error_log("Target folder '$targetFolder' is not a valid or writable directory.");
-            // Handle error: destination folder is not valid or writable
-            return false; // Indicate failure
+        if (!is_dir($targetFolder) && !mkdir($targetFolder, 0775, true) && !is_dir($targetFolder)) {
+            error_log("Target folder '$targetFolder' could not be created.");
+            return false;
+        }
+        if (!is_writable($targetFolder)) {
+            error_log("Target folder '$targetFolder' is not writable.");
+            return false;
         }
 
         try {
-            // create a new pdf document converting an html string
-            // *** IMPORTANT: Replace 'ConvertHtmlString' with the actual method name ***
-            // and the return type ('PdfDocument') with the actual document object type.
-            $doc = $converter->ConvertHtmlString($htmlString, $baseUrl);
+            $dompdf = new \Dompdf\Dompdf();
+            $dompdf->setPaper($pageSize, $pdfOrientation);
+            if (is_string($baseUrl) && $baseUrl !== '') {
+                $dompdf->setBasePath($baseUrl);
+            }
+            $dompdf->loadHtml($htmlString, 'UTF-8');
+            $dompdf->render();
 
-            // Generate a dynamic filename for better management.
-            // Using a fixed "Document2.pdf" will cause overwrites.
-            $outputFileName = "Document_" . date('YmdHis') . "_" . uniqid() . ".pdf";
+            $outputFileName = 'Document_' . date('YmdHis') . '_' . bin2hex(random_bytes(6)) . '.pdf';
             $fullPath = rtrim($targetFolder, '/\\') . DIRECTORY_SEPARATOR . $outputFileName;
-
-            // save pdf document
-            // *** IMPORTANT: Ensure $doc has a 'Save' method and accepts the full path ***
-            $doc->Save($fullPath);
-
-            // close pdf document
-            // *** IMPORTANT: Ensure $doc has a 'Close' method ***
-            $doc->Close();
-
-            // Return the path to the saved file on success
+            if (file_put_contents($fullPath, $dompdf->output()) === false) {
+                error_log("PDF could not be written to '$fullPath'.");
+                return false;
+            }
             return $fullPath;
 
-        } catch (Exception $e) {
-            // Catch exceptions from the HTML-to-PDF library or file operations
-            error_log("PDF Creation Error: " . $e->getMessage());
-            // Handle the exception appropriately
-            return false; // Indicate failure
+        } catch (\Exception $e) {
+            error_log('PDF Creation Error: ' . $e->getMessage());
+            return false;
         }
     }
 
@@ -649,8 +602,11 @@ class PdfGenerator {
             } else if (self::goodFileName($fileName) == false) {
                 $status = sprintf("SKIPPED: [%s] contains illegal characters!", $fileName);
             } else if (self::isAllowedExtension($fileName, $allowedExtensions) == true) {
-                $status = sprintf("GOOD: File is saved as: [%s]", $fileName);
-                move_uploaded_file($uploadedFile['tmp_name'], $path);
+                if (@move_uploaded_file($uploadedFile['tmp_name'], $path)) {
+                    $status = sprintf("GOOD: File is saved as: [%s]", $fileName);
+                } else {
+                    $status = sprintf("FAILED: File [%s] could not be saved.", $fileName);
+                }
             } else {
                 $status = sprintf("Upload file [%s] failed with unexpected error!", $fileName);
             }
