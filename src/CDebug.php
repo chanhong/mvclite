@@ -17,7 +17,14 @@ use MvcLite\CCore;
 
 class CDebug
 {
+    private const DEFAULT_LOG_RETENTION_DAYS = 7;
+
     private static ?CConfig $cfg = null;  // static property since all methods are static
+
+    /**
+     * @var array<string, string> Tracks directories already pruned on the current date in this request.
+     */
+    private static array $prunedDirs = [];
 
     public static function init(): void
     { // use this or use static variable
@@ -78,6 +85,7 @@ class CDebug
         $logDir = (string) (CSetting::get('logdir') ?: DOCROOT . 'db/logs'); // use setting if available, otherwise default to DOCROOT/db/logs
 //        $logDir = dirname(dirname(dirname(dirname(__DIR__)))) . '/db/logs'; // 4 dirname to get to root from Lib/mvclite/src
         @mkdir($logDir, 0775, true); // Create logs directory if it doesn't exist
+        self::pruneOldLogs($logDir);
 
         $logFile = $logDir . '/debug_' . date('Y-m-d') . '.log';
         $fileHandle = @fopen($logFile, 'a');
@@ -379,5 +387,56 @@ class CDebug
 
             echo '</div>';
         }
+    }
+
+    /**
+     * Deletes debug_YYYY-MM-DD.log files older than the retention window (default 7 days).
+     */
+    public static function pruneOldLogs(string $logDir, int $retentionDays = 0, ?\DateTimeImmutable $today = null): int
+    {
+        if ($logDir === '' || !is_dir($logDir)) {
+            return 0;
+        }
+
+        if ($retentionDays <= 0) {
+            $configured = CSetting::get('log_retention_days');
+            $retentionDays = is_numeric($configured) && (int) $configured > 0
+                ? (int) $configured
+                : self::DEFAULT_LOG_RETENTION_DAYS;
+        }
+
+        $referenceDay = ($today ?? new \DateTimeImmutable('today'))->setTime(0, 0, 0);
+        $cacheKey = $logDir . '|' . $retentionDays;
+        $todayKey = $referenceDay->format('Y-m-d');
+        if ($today === null && (self::$prunedDirs[$cacheKey] ?? null) === $todayKey) {
+            return 0;
+        }
+
+        $cutoff = $referenceDay->modify('-' . ($retentionDays - 1) . ' days');
+        $entries = @scandir($logDir);
+        if (!is_array($entries)) {
+            return 0;
+        }
+
+        $deleted = 0;
+        foreach ($entries as $entry) {
+            if (!preg_match('/^debug_(\d{4}-\d{2}-\d{2})\.log$/', $entry, $matches)) {
+                continue;
+            }
+            $fileDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $matches[1]);
+            if ($fileDate === false || $fileDate >= $cutoff) {
+                continue;
+            }
+            $path = rtrim($logDir, '/\\') . DIRECTORY_SEPARATOR . $entry;
+            if (is_file($path) && @unlink($path)) {
+                $deleted++;
+            }
+        }
+
+        if ($today === null) {
+            self::$prunedDirs[$cacheKey] = $todayKey;
+        }
+
+        return $deleted;
     }
 }

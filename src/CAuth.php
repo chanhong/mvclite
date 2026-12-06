@@ -183,9 +183,10 @@ class CAuth
     {
 
         $this->loggedIn = false;
-        foreach (['uinfo', 'loggedin', 'usrname', 'usrgroup', 'usrentity', 'uinfotxt'] as $key) {
+        foreach (['uinfo', 'usrs', 'loggedin', 'usrname', 'usrgroup', 'usrentity', 'uinfotxt'] as $key) {
             $this->session->remove($key);
         }
+        CCore::$_usrs = null;
         $this->profile = null;
         $this->user = null;
         $this->loggedIn = false;
