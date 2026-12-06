@@ -564,6 +564,7 @@ $this->retUrl = preg_match('~^(\?|/(?![/\\\\]))~', $r) ? $r : '?';
         CCore::$_cfg['logoff'] = '';   // reset
         CCore::$_uprf = null;
         CCore::$_usr = null;
+        CCore::$_usrs = null;
     }
     public static function CLogin($frm)
     {
@@ -645,6 +646,7 @@ $this->retUrl = preg_match('~^(\?|/(?![/\\\\]))~', $r) ? $r : '?';
                 $_usr['level'] = $_usr['usrgroup'];   // patch for PHP users login access
                 $session->set('uinfo', $_usr);
                 $session->set('loggedin', $loggedin); // also set loggedin in session for consistency and future checks
+                CSecs::recordSessionUsrsInfo($_usr);
                 static::$_usr["loggedin"] = $loggedin; // set loggedin for the current user session
                 CMsg::_dmsg($_usr, $msg);
                 CUtil::Add2SessVar("feedback", $msg);

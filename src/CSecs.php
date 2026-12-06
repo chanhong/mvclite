@@ -294,6 +294,24 @@ class CSecs extends CCore
     }
 
     /**
+     * Filters a user login record down to the public fields shown in UInfo.
+     *
+     * @param array<string, mixed> $usrNv
+     * @return array<string, mixed>
+     */
+    public static function filterUInfoFields(array $usrNv): array
+    {
+        $allowed = ['appid', 'usrname', 'usrgroup', 'usrgrpno', 'usrentity'];
+        $filtered = [];
+        foreach ($allowed as $field) {
+            if (isset($usrNv[$field]) && CString::IsEmpty((string) $usrNv[$field]) === false) {
+                $filtered[$field] = $usrNv[$field];
+            }
+        }
+        return $filtered;
+    }
+
+    /**
      * Sets user information list
      * @param array $UsrNv
      */
@@ -312,6 +330,57 @@ class CSecs extends CCore
             }
             static::$_usrs[] = $UsrInfo; // set static _usrs
         }
+    }
+
+    /**
+     * Appends an authenticated login entry to the session user-info list so
+     * UInfo retains logins across PHP requests.
+     *
+     * @param array<string, mixed> $usrNv
+     */
+    public static function recordSessionUsrsInfo(array $usrNv): void
+    {
+        $entry = self::filterUInfoFields($usrNv);
+        if ($entry === []) {
+            return;
+        }
+
+        $session = CCore::getSessionStore();
+        $rows = $session->get('usrs', []);
+        if (!is_array($rows) || count($rows) > 40) {
+            $rows = [];
+        }
+        $rows[] = $entry;
+        $session->set('usrs', $rows);
+        static::$_usrs = $rows;
+    }
+
+    /**
+     * Returns accumulated login entries for the UInfo view.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getUsrsInfo(): array
+    {
+        if (is_array(static::$_usrs) && static::$_usrs !== []) {
+            return static::$_usrs;
+        }
+
+        $session = CCore::getSessionStore();
+        $rows = $session->get('usrs', []);
+        if (is_array($rows) && $rows !== []) {
+            return $rows;
+        }
+
+        $current = $session->get('uinfo', []);
+        if (is_array($current) && $current !== []) {
+            $entry = self::filterUInfoFields($current);
+            if ($entry !== []) {
+                return [$entry];
+            }
+        }
+
+        return [];
     }
 
     /**
