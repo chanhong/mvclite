@@ -108,7 +108,6 @@ class CAuth
 
     public function login($validate, $user)
     {
-
         $status = false;
         $needsRehash = false;
 
@@ -116,12 +115,12 @@ class CAuth
             if (!empty($user['password'])) {
                 // MD5 hash is always 32 chars; bcrypt is 60
                 if (strlen($user['password']) === 32) {
-                    // Old MD5 password
-//                    if ($user['password'] == $this->md5Hash($validate, $user['nid'])) {  // <-- FIX: add $user['nid']
-                    if (hash_equals((string)$user['password'], $this->md5Hash($validate, $user['nid']))) {                    
-                        $status = true;
-                        $needsRehash = true;
-                    }
+                    // NO_ legacy MD5 is owned by each persona now (users: Users::verifyPassword); CAuth is bcrypt-only
+// NO_                   if ($user['password'] == $this->md5Hash($validate, $user['nid'])) {  // <-- FIX: add $user['nid']
+                    // NO_ if (hash_equals((string)$user['password'], $this->md5Hash($validate, $user['nid']))) {
+                    // NO_     $status = true;
+                    // NO_     $needsRehash = true;
+                    // NO_ }                    
                 } else {
                     // New bcrypt hash
                     if (password_verify($validate, $user['password'])) {
@@ -148,13 +147,13 @@ class CAuth
         }
         return $status;
     }
-    public function old_md5_login($validate, $user) // old_md5_login
+    public function NO_old_md5_login($validate, $user) // old_md5_login
     {
 
         $status = false;
         // if login via form or win login
         if (!empty($user['username']) and !empty($validate)) {
-//                        if (!empty($user['password']) and $user['password'] == $this->md5Hash($validate)) {
+            //                        if (!empty($user['password']) and $user['password'] == $this->md5Hash($validate)) {
 // hashpassword??, migrated away from md5
             if (!empty($user['password']) and password_verify($validate, $user['password'])) {
                 $status = true;
@@ -279,12 +278,17 @@ class CAuth
         }
     }
 
-    public function md5HashNoSalt($hash, $p1 = "", $p2 = "")
+    public function NO_md5HashNoSalt($hash, $p1 = "", $p2 = "")
     {
 
         return md5((string) $hash . (self::$salt ?? '') . (string) $p1 . (string) $p2);
     }
-
+/**
+ * @deprecated Project-salted MD5: md5(hash . projectSalt . salt . p1 . p2).
+ * No persona's login uses this. front/learn use CSecs::GetMd5Hash (plain MD5),
+ * users use md5(password . nid) in Users::verifyPassword(), and eJV uses CJv::md5hash.
+ * Kept only because SecurityTest and SecurityExtendedTest assert on it.
+ */
     public function md5Hash($hash, $salt = "", $p1 = "", $p2 = "")
     {
 
