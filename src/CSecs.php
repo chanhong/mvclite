@@ -618,6 +618,8 @@ class CSecs extends CCore
      * @param string $input
      * @return string
      */
+/** Plain MD5 as lowercase hex (same as md5($input)). front/learn compare against it
+ *  directly; users and eJV pass in their own input (Users::verifyPassword, CJv::md5hash). */  
     public static function GetMd5Hash($input)
     {
         // MD5 md5Hash = MD5.Create();
