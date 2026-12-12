@@ -198,7 +198,9 @@ class CDbHelper
 /* --------------------------------------------------------------------
  * Example usage (you can delete this block in production)
  * -------------------------------------------------------------------- */
-if (php_sapi_name() === 'cli') {
+// 2026-12-10: was `if (php_sapi_name() === 'cli')`, which also ran this demo whenever the class was
+// loaded under PHPUnit/composer. Now it only runs when this file is executed directly: php CDbHelper.php
+if (php_sapi_name() === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     // Sample data
     $filters = [
         'first_name' => 'John',

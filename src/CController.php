@@ -656,11 +656,10 @@ class CController extends Ccore
         $ctl->setViewData($ctl->_class_path);   // can be override in doRouter to use t as view _class_path
 
         $buff = "";
-        // render content before the layout
+        // render the view first so it can set $this->layout (like Razor's Layout = ...)
+        $ctl->_view_data['content'] = $ctl->renderAppView($action);
         $vFile = $ctl->isLayout($ctl->layout);
         //        pln("doView:vFile-check: l:$vFile v:$ctl->_class_path a:$action");
-
-        $ctl->_view_data['content'] = $ctl->renderAppView($action);
         if (!empty($vFile) and !empty($ctl->_view_data['content'])) {
             //            pln("doView_path: $ctl-$action");
             $ctl->setViewData4Header();
