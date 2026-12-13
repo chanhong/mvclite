@@ -95,15 +95,7 @@ class CAuth
 
     public function winUser()
     {
-
-        $winId = "";
-        // get Windows User ID without domain name
-        if (!empty($_SERVER['LOGON_USER'])) {
-            $winUser = explode("\\", $_SERVER['LOGON_USER']);
-            array_shift($winUser);
-            list($winId) = $winUser;
-        }
-        return $winId; // get Windows User ID without domain name
+        return CSecs::winUser(); // single implementation; handles DOMAIN\id and id@domain
     }
 
     public function login($validate, $user)

@@ -472,15 +472,7 @@ class CUtil
 
     function winUser()
     {
-
-        $amcid = "";
-        $eadUserName = $_SERVER['LOGON_USER']; // get Windows User ID without domain name
-        if (!empty($eadUserName)) {
-            $winUser = explode("\\", $eadUserName);
-            array_shift($winUser);
-            list($amcid) = $winUser;
-        }
-        return $amcid; // get Windows User ID without domain name
+        return CSecs::winUser(); // single implementation; handles DOMAIN\id and id@domain
     }
 
     function DUP_uploadFiles($files, $targetFolder, $allowedExtensions)

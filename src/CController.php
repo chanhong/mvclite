@@ -47,7 +47,7 @@ class CController extends Ccore
 
     function winUser()
     {
-        return $this->ut->winUser();
+        return CSecs::winUser();
     }
 
     function className($className)

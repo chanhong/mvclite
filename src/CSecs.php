@@ -82,20 +82,27 @@ class CSecs extends CCore
     }
 
 
+    /**
+     * Windows/SSO user ID without domain or email suffix.
+     *   AMC\jane    -> jane
+     *   jane@uw.edu -> jane
+     *   jane        -> jane
+     *   (unset)     -> ""
+     */
     public static function winUser()
     {
-
-        $winId = "";
-        // get Windows User ID without domain name
-//        $wUser = strtolower(HttpContext::Current()->User()->Identity()->Name()); // get AMC\userid
-        if (!empty($_SERVER['LOGON_USER'])) {
-            $winUser = explode("\\", $_SERVER['LOGON_USER']);
-            array_shift($winUser);
-            list($winId) = $winUser;
-            $winId = (CString::IsEmpty($winId)) ? self::uwNetID($_SERVER['LOGON_USER']) : $winId; // if NOT AMC then get the email from string
-
+        $logon = $_SERVER['LOGON_USER'] ?? '';
+        if (CString::IsEmpty($logon)) {
+            return '';
         }
-        return $winId; // get Windows User ID without domain name
+        $parts = explode("\\", $logon);
+        if (count($parts) > 1) {
+            return $parts[1]; // DOMAIN\userid
+        }
+        if (strpos($logon, '@') !== false) {
+            return self::uwNetID($logon); // userid@domain
+        }
+        return $logon; // bare userid
     }
 
     /**
