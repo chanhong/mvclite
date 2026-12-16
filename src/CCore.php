@@ -626,7 +626,7 @@ $this->retUrl = preg_match('~^(\?|/(?![/\\\\]))~', $r) ? $r : '?';
             }
 
             if ($ret == true) {
-                if ($app === 'jv'
+                if (strcasecmp((string) $app, 'jv') === 0
                     && $loginType === 'web'
                     && $isLegacyMd5
                     && self::hasContainer()

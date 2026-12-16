@@ -57,7 +57,7 @@ class CUtil
     // Old static callers keep working, new DI callers use $this
     // ---------------------------------------------------------------------------
 
-    public static function someMethod(): string
+    public static function DUP_someMethod(): string
     {
         return self::getInstance()->_someMethod();  // static shell delegates to instance
     }
@@ -289,7 +289,7 @@ class CUtil
         return CString::StripSpecChars($value);
     }
 
-    private static function escQote(string $value): string
+    private static function DUP_escQote(string $value): string
     {
         return str_replace(["\\", "'"], ["\\\\", "\\'"], $value);
     }
@@ -657,7 +657,7 @@ class CUtil
         }
         return $ret;
     }
-    public static function not_ns_methodNotParent($class_name, $method_name)
+    public static function DUP_not_ns_methodNotParent($class_name, $method_name)
     {
 
         $ret = false;
@@ -671,7 +671,7 @@ class CUtil
         return $ret;
     }
 
-    public static function methodlist($className)
+    public static function DUP_methodlist($className)
     {
 
         $methods = get_class_methods($className);
@@ -1004,7 +1004,7 @@ class CUtil
     {
         return CUrl::sb2s($sb, $separator);
     }
-    public static function cTsk()
+    public static function DUP_cTsk()
     {
         $qsa = CUtil::qsValue();     // ?=t or defctlr or default_controller or ''
         return $qsa['t'] ?? CCore::$_cfg["defctrl"] ?? CCore::$_cfg["default_controller"] ?? '';
@@ -1087,7 +1087,7 @@ pln( $uInfoa,'_cfgtg');
         CSession::Cookie_Usr($uinfo);
     }
 
-    public static function Cookie_Hash(string $user_name)
+    public static function DUP_Cookie_Hash(string $user_name)
     {
         $ret = "";
         //        $mach_name = Environment . MachineName;
@@ -1560,7 +1560,7 @@ if ($namesArray === null) {
     }
 
 
-    public static function mnu2Li($mnu)
+    public static function DUP_mnu2Li($mnu)
     {
         $lnka = null;
         $sb = "";
