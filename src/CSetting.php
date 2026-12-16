@@ -170,6 +170,22 @@ class CSetting
     }
 
     /**
+     * Public instance getter for injected settings objects.
+     *
+     * Use this (not ->get()) when reading from an injected CSetting, e.g.
+     *   $this->stg->getValue('allowedext', '');
+     * Calling ->get() on an instance silently resolves to the STATIC facade,
+     * which reads the global CSetting::$instance / $_stg instead of this object.
+     *
+     * @param string $key     e.g. 'cur.ctrl' or a plain top-level key
+     * @param mixed  $default Returned when the key does not exist
+     */
+    public function getValue(string $key, mixed $default = null): mixed
+    {
+        return $this->_get($key, $default);
+    }
+
+    /**
      * Store a value using dot-notation.
      * Intermediate arrays are created automatically.
      */
