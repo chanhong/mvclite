@@ -406,7 +406,7 @@ class CController extends Ccore
         $task = $args['t'];
         $action = $args['a'];
         $ctl = $this->makeClass($shortNameRte);
-        $s404 = $this->stg->get('404s'); // ordered fallback view locations, e.g. ['action','router']
+        $s404 = $this->stg->getValue('404s'); // ordered fallback view locations, e.g. ['action','router']
 
         pln(['HERE headers_sent' => headers_sent(), 't' => $task, 'a' => $action], "U404-entry 4:$p404");
 
@@ -439,7 +439,7 @@ class CController extends Ccore
         $task = $args['t'];
         $action = $args['a'];
         $ctl = $this->makeClass($shortNameRte);
-        $s404 = $this->stg->get('404s'); // 404 locations ['action','router']
+        $s404 = $this->stg->getValue('404s'); // 404 locations ['action','router']
         pln(['HERE headers_sent' => headers_sent(), 't' => $task, 'a' => $action], "U404-entry 4:$p404");
 
         if ($ctl->isAppView($p404, "action")) { // action
@@ -459,7 +459,7 @@ class CController extends Ccore
     // action-level group from sub.<ctrl>.<action> ("admin,Create user" -> "admin"); '' = no extra requirement
     protected function actionGroup(string $t, string $a): string
     {
-        $v = $this->stg->get("sub.$t.$a");
+        $v = $this->stg->getValue("sub.$t.$a");
         return is_string($v) ? strtolower(trim(explode(',', $v, 2)[0])) : '';
     }
 
@@ -467,8 +467,8 @@ class CController extends Ccore
     {
         $task = strtolower((string) ($args['t'] ?? ''));
         $action = strtolower((string) ($args['a'] ?? ''));
-        $taskGroups = $this->stg->get('tg') ?? [];
-        $exemptControllers = $this->stg->get('tgExemptControllers') ?? [];
+        $taskGroups = $this->stg->getValue('tg') ?? [];
+        $exemptControllers = $this->stg->getValue('tgExemptControllers') ?? [];
 
         if (($task === 'users' && $action === 'logout')
             || in_array($task, $exemptControllers, true)
@@ -510,8 +510,8 @@ class CController extends Ccore
         $notTnTg = false;
         $task = $args['t'];
         $action = $args['a'];
-        $tg = $this->stg->get('tg') ?? [];
-        $tgpass = $this->stg->get('tgExemptControllers') ?? [];
+        $tg = $this->stg->getValue('tg') ?? [];
+        $tgpass = $this->stg->getValue('tgExemptControllers') ?? [];
         $entry[$task] = $tg[strtolower($task)] ?? null;
         $uinfo = $this->sessionStore()->get('uinfo', []);
         $uinfo = is_array($uinfo) ? $uinfo : [];
@@ -540,8 +540,8 @@ class CController extends Ccore
         $notTnTg = false;
         $task = $args['t'];
         $action = $args['a'];
-        $tg = $this->stg->get('tg') ?? [];
-        $tgpass = $this->stg->get('tgExemptControllers') ?? [];
+        $tg = $this->stg->getValue('tg') ?? [];
+        $tgpass = $this->stg->getValue('tgExemptControllers') ?? [];
         $entry[$task] = $tg[strtolower($task)] ?? null;
         $uinfo = $this->sessionStore()->get('uinfo', []);
         $uinfo = is_array($uinfo) ? $uinfo : [];
